@@ -5,6 +5,6 @@ export default defineConfig({
   schema: "./src/db/schema.ts",
   dialect: "mysql",
   dbCredentials: {
-    url: process.env.DATABASE_URL || "mysql://root:password@localhost:3306/vibe_db",
+    url: `mysql://${process.env.DB_USER || "root"}${process.env.DB_PASSWORD ? `:${process.env.DB_PASSWORD}` : ""}@${process.env.DB_HOST || "localhost"}:3306/${process.env.DB_NAME || "simple_vibe_coding"}`,
   },
 });
