@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { users } from "../db/schema";
+import { users, sessions } from "../db/schema";
 import { eq } from "drizzle-orm";
 
 export interface RegisterUserData {
@@ -34,3 +34,39 @@ export async function registerUserService(data: RegisterUserData) {
 
   return { success: true };
 }
+
+export async function loginUser(email: string, password: string) {
+  // 3. Query ke database untuk mencari user berdasarkan input email
+  const existingUsers = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email));
+
+  // 4. Jika user tidak ditemukan, lemparkan (throw) error spesifik
+  if (existingUsers.length === 0) {
+    throw new Error("Email atau password salah");
+  }
+
+  const user = existingUsers[0];
+
+  // 5. Jika user ditemukan, lakukan komparasi/verifikasi antara password inputan dengan password di DB
+  const isPasswordValid = await Bun.password.verify(password, user.password);
+
+  // 6. Jika komparasi password gagal/tidak cocok, throw error yang SAMA
+  if (!isPasswordValid) {
+    throw new Error("Email atau password salah");
+  }
+
+  // 7. Jika password cocok, generate string unik UUID untuk token
+  const token = crypto.randomUUID();
+
+  // 8. Simpan/insert token dan id user ke tabel sessions di database
+  await db.insert(sessions).values({
+    token: token,
+    userId: user.id,
+  });
+
+  // 9. Kembalikan token yang baru saja dibuat
+  return token;
+}
+
