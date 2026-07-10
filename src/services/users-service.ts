@@ -70,3 +70,37 @@ export async function loginUser(email: string, password: string) {
   return token;
 }
 
+export async function getCurrentUser(token: string) {
+  // 1. Cari session di tabel sessions
+  const sessionResult = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.token, token));
+
+  if (sessionResult.length === 0) {
+    throw new Error("Unauthorized");
+  }
+
+  const session = sessionResult[0];
+
+  // 2. Cari data user di tabel users berdasarkan userId dari session
+  const userResult = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, session.userId));
+
+  if (userResult.length === 0) {
+    throw new Error("Unauthorized");
+  }
+
+  const user = userResult[0];
+
+  // 3. Kembalikan data user
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    createdAt: user.createdAt,
+  };
+}
+
