@@ -6,7 +6,8 @@ const connection = await mysql.createConnection({
   host: process.env.DB_HOST || "localhost",
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || "simple-vibe-coding",
+  database: process.env.DB_NAME || "simple_vibe_coding",
 });
+
 
 export const db = drizzle(connection, { schema, mode: "default" });
