@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia";
-import { registerUserService, loginUser, getCurrentUser } from "../services/users-service";
+import { registerUserService, loginUser, getCurrentUser, logoutUser } from "../services/users-service";
 
 export const usersRoute = new Elysia({ prefix: "/api/users" })
   .post(
@@ -60,19 +60,27 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
       }),
     }
   )
+  // Semua route setelah baris ini membutuhkan autentikasi
+  .guard({
+    beforeHandle({ headers, set }) {
+      const authHeader = headers["authorization"];
+      if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        set.status = 401;
+        return {
+          error: "Unauthorized",
+        };
+      }
+    },
+  })
+  .derive(({ headers }) => {
+    const authHeader = headers["authorization"] || "";
+    const token = authHeader.split(" ")[1] || "";
+    return { token };
+  })
   .get(
     "/current",
-    async ({ headers, set }) => {
+    async ({ token, set }) => {
       try {
-        const authHeader = headers["authorization"];
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-          set.status = 401;
-          return {
-            error: "Unauthorized",
-          };
-        }
-
-        const token = authHeader.split(" ")[1];
         const user = await getCurrentUser(token);
 
         return {
@@ -95,6 +103,60 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
           error: "Internal Server Error",
         };
       }
+    },
+    {
+      response: {
+        200: t.Object({
+          data: t.Object({
+            id: t.Number(),
+            name: t.String(),
+            email: t.String(),
+            created_at: t.Any(),
+          }),
+        }),
+        401: t.Object({
+          error: t.String(),
+        }),
+        500: t.Object({
+          error: t.String(),
+        }),
+      },
+    }
+  )
+  .delete(
+    "/logout",
+    async ({ token, set }) => {
+      try {
+        await logoutUser(token);
+
+        return {
+          data: "OK",
+        };
+      } catch (error: any) {
+        if (error.message === "Unauthorized") {
+          set.status = 401;
+          return {
+            error: "Unauthorized",
+          };
+        }
+        set.status = 500;
+        return {
+          error: "Internal Server Error",
+        };
+      }
+    },
+    {
+      response: {
+        200: t.Object({
+          data: t.String(),
+        }),
+        401: t.Object({
+          error: t.String(),
+        }),
+        500: t.Object({
+          error: t.String(),
+        }),
+      },
     }
   );
 
