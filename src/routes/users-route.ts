@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia";
-import { registerUserService, loginUser, getCurrentUser } from "../services/users-service";
+import { registerUserService, loginUser, getCurrentUser, logoutUser } from "../services/users-service";
 
 export const usersRoute = new Elysia({ prefix: "/api/users" })
   .post(
@@ -82,6 +82,38 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
             email: user.email,
             created_at: user.createdAt,
           },
+        };
+      } catch (error: any) {
+        if (error.message === "Unauthorized") {
+          set.status = 401;
+          return {
+            error: "Unauthorized",
+          };
+        }
+        set.status = 500;
+        return {
+          error: "Internal Server Error",
+        };
+      }
+    }
+  )
+  .delete(
+    "/logout",
+    async ({ headers, set }) => {
+      try {
+        const authHeader = headers["authorization"];
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+          set.status = 401;
+          return {
+            error: "Unauthorized",
+          };
+        }
+
+        const token = authHeader.split(" ")[1];
+        await logoutUser(token);
+
+        return {
+          data: "OK",
         };
       } catch (error: any) {
         if (error.message === "Unauthorized") {

@@ -104,3 +104,20 @@ export async function getCurrentUser(token: string) {
   };
 }
 
+export async function logoutUser(token: string) {
+  // 1. Cari session di tabel sessions berdasarkan token
+  const sessionResult = await db
+    .select()
+    .from(sessions)
+    .where(eq(sessions.token, token));
+
+  if (sessionResult.length === 0) {
+    throw new Error("Unauthorized");
+  }
+
+  // 2. Hapus baris session tersebut dari database
+  await db.delete(sessions).where(eq(sessions.token, token));
+
+  return "OK";
+}
+
