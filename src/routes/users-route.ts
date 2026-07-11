@@ -60,19 +60,27 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
       }),
     }
   )
+  // Semua route setelah baris ini membutuhkan autentikasi
+  .guard({
+    beforeHandle({ headers, set }) {
+      const authHeader = headers["authorization"];
+      if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        set.status = 401;
+        return {
+          error: "Unauthorized",
+        };
+      }
+    },
+  })
+  .derive(({ headers }) => {
+    const authHeader = headers["authorization"] || "";
+    const token = authHeader.split(" ")[1] || "";
+    return { token };
+  })
   .get(
     "/current",
-    async ({ headers, set }) => {
+    async ({ token, set }) => {
       try {
-        const authHeader = headers["authorization"];
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-          set.status = 401;
-          return {
-            error: "Unauthorized",
-          };
-        }
-
-        const token = authHeader.split(" ")[1];
         const user = await getCurrentUser(token);
 
         return {
@@ -95,21 +103,30 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
           error: "Internal Server Error",
         };
       }
+    },
+    {
+      response: {
+        200: t.Object({
+          data: t.Object({
+            id: t.Number(),
+            name: t.String(),
+            email: t.String(),
+            created_at: t.Any(),
+          }),
+        }),
+        401: t.Object({
+          error: t.String(),
+        }),
+        500: t.Object({
+          error: t.String(),
+        }),
+      },
     }
   )
   .delete(
     "/logout",
-    async ({ headers, set }) => {
+    async ({ token, set }) => {
       try {
-        const authHeader = headers["authorization"];
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-          set.status = 401;
-          return {
-            error: "Unauthorized",
-          };
-        }
-
-        const token = authHeader.split(" ")[1];
         await logoutUser(token);
 
         return {
@@ -127,6 +144,19 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
           error: "Internal Server Error",
         };
       }
+    },
+    {
+      response: {
+        200: t.Object({
+          data: t.String(),
+        }),
+        401: t.Object({
+          error: t.String(),
+        }),
+        500: t.Object({
+          error: t.String(),
+        }),
+      },
     }
   );
 
