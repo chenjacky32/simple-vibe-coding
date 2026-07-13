@@ -39,6 +39,22 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
         email: t.String({ format: "email", maxLength: 255 }),
         password: t.String({ minLength: 6, maxLength: 255 }),
       }),
+      response: {
+        201: t.Object({
+          data: t.String({ default: "Ok" }),
+        }),
+        400: t.Object({
+          message: t.String({ default: "Email Sudah Terdaftar" }),
+        }),
+        500: t.Object({
+          message: t.String({ default: "Terjadi kesalahan pada server" }),
+        }),
+      },
+      detail: {
+        tags: ["Users"],
+        summary: "Registrasi Pengguna Baru",
+        description: "Mendaftarkan akun baru dengan validasi nama, format email, dan panjang password.",
+      },
     }
   )
   .post(
@@ -77,6 +93,22 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
         email: t.String({ format: "email", maxLength: 255 }),
         password: t.String({ minLength: 6, maxLength: 255 }),
       }),
+      response: {
+        200: t.Object({
+          data: t.String({ default: "a1b2c3d4-e5f6-7890-abcd-1234567890ab" }),
+        }),
+        400: t.Object({
+          error: t.String({ default: "Email atau password salah" }),
+        }),
+        500: t.Object({
+          error: t.String({ default: "Terjadi kesalahan pada server" }),
+        }),
+      },
+      detail: {
+        tags: ["Users"],
+        summary: "Login & Dapatkan Sesi Token",
+        description: "Memverifikasi email dan password untuk mendapatkan token sesi Bearer (UUID).",
+      },
     }
   )
   // Semua route setelah baris ini membutuhkan autentikasi
@@ -127,18 +159,24 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
       response: {
         200: t.Object({
           data: t.Object({
-            id: t.Number(),
-            name: t.String(),
-            email: t.String(),
-            created_at: t.Any(),
+            id: t.Number({ default: 1 }),
+            name: t.String({ default: "Budi Santoso" }),
+            email: t.String({ default: "budi@example.com" }),
+            created_at: t.Any({ default: "2026-07-13T10:00:00.000Z" }),
           }),
         }),
         401: t.Object({
-          error: t.String(),
+          error: t.String({ default: "Unauthorized" }),
         }),
         500: t.Object({
-          error: t.String(),
+          error: t.String({ default: "Internal Server Error" }),
         }),
+      },
+      detail: {
+        tags: ["Users"],
+        summary: "Mendapatkan Profil User Saat Ini",
+        description: "Mengambil data user yang sedang login berdasarkan Bearer token di header.",
+        security: [{ BearerAuth: [] }],
       },
     }
   )
@@ -167,14 +205,20 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
     {
       response: {
         200: t.Object({
-          data: t.String(),
+          data: t.String({ default: "OK" }),
         }),
         401: t.Object({
-          error: t.String(),
+          error: t.String({ default: "Unauthorized" }),
         }),
         500: t.Object({
-          error: t.String(),
+          error: t.String({ default: "Internal Server Error" }),
         }),
+      },
+      detail: {
+        tags: ["Users"],
+        summary: "Logout & Hapus Sesi Token",
+        description: "Menghapus token sesi aktif dari database.",
+        security: [{ BearerAuth: [] }],
       },
     }
   );

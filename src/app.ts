@@ -1,5 +1,6 @@
 import { Elysia } from "elysia";
 import { usersRoute } from "./routes/users-route";
+import { swagger } from "@elysiajs/swagger";
 
 export const app = new Elysia()
   .onError(({ code, error, set }) => {
@@ -41,6 +42,35 @@ export const app = new Elysia()
       };
     }
   })
+  .use(
+    swagger({
+      path: "/swagger",
+      documentation: {
+        info: {
+          title: "🦊 Simple Vibe Coding API",
+          version: "1.0.0",
+          description:
+            "Dokumentasi REST API Manajemen Pengguna berbasis ElysiaJS, Drizzle ORM, dan MySQL.",
+        },
+        tags: [
+          {
+            name: "Users",
+            description: "Endpoint untuk registrasi, autentikasi, dan manajemen profil pengguna",
+          },
+        ],
+        components: {
+          securitySchemes: {
+            BearerAuth: {
+              type: "http",
+              scheme: "bearer",
+              bearerFormat: "UUID/JWT",
+              description: "Masukkan token sesi yang didapatkan dari endpoint /api/users/login",
+            },
+          },
+        },
+      },
+    })
+  )
   .use(usersRoute)
   .get("/", () => ({
     status: "ok",
