@@ -27,13 +27,13 @@ describe("API Registrasi User (POST /api/users)", () => {
     );
 
     expect(response.status).toBe(201);
-    const body = await response.json();
+    const body: any = await response.json();
     expect(body).toEqual({ data: "Ok" });
 
     // Pastikan data tersimpan di DB
     const dbUsers = await db.select().from(users).where(eq(users.email, "johndoe@example.com"));
     expect(dbUsers.length).toBe(1);
-    expect(dbUsers[0].name).toBe("John Doe");
+    expect(dbUsers[0]!.name).toBe("John Doe");
   });
 
   test("2. Skenario Gagal (Parameter Kosong/Hilang): Validasi menanggapi tangkisan 400 Bad Request saat body ada parameter properti esensialnya yang absen", async () => {
@@ -104,7 +104,7 @@ describe("API Registrasi User (POST /api/users)", () => {
     );
 
     expect(response.status).toBe(400);
-    const body = await response.json();
+    const body: any = await response.json();
     expect(body.message).toBe("Email Sudah Terdaftar");
   });
 
@@ -175,7 +175,7 @@ describe("API Login User (POST /api/users/login)", () => {
     );
 
     expect(response.status).toBe(200);
-    const body = await response.json();
+    const body: any = await response.json();
     expect(body.data).toBeDefined();
     expect(typeof body.data).toBe("string");
     // Memastikan token berupa UUID (format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)
@@ -213,7 +213,7 @@ describe("API Login User (POST /api/users/login)", () => {
     );
 
     expect(response.status).toBe(400);
-    const body = await response.json();
+    const body: any = await response.json();
     expect(body.error).toBe("Email atau password salah");
   });
 
@@ -232,7 +232,7 @@ describe("API Login User (POST /api/users/login)", () => {
     );
 
     expect(response.status).toBe(400);
-    const body = await response.json();
+    const body: any = await response.json();
     expect(body.error).toBe("Email atau password salah");
   });
 
@@ -286,7 +286,7 @@ describe("API Get Current User (GET /api/users/current)", () => {
         }),
       })
     );
-    const body = await loginResponse.json();
+    const body: any = await loginResponse.json();
     token = body.data;
   });
 
@@ -301,7 +301,7 @@ describe("API Get Current User (GET /api/users/current)", () => {
     );
 
     expect(response.status).toBe(200);
-    const body = await response.json();
+    const body: any = await response.json();
     expect(body.data).toBeDefined();
     expect(body.data.name).toBe("John Doe");
     expect(body.data.email).toBe("johndoe@example.com");
@@ -315,7 +315,7 @@ describe("API Get Current User (GET /api/users/current)", () => {
     );
 
     expect(response.status).toBe(401);
-    const body = await response.json();
+    const body: any = await response.json();
     expect(body.error).toBe("Unauthorized");
   });
 
@@ -330,7 +330,7 @@ describe("API Get Current User (GET /api/users/current)", () => {
     );
 
     expect(response.status).toBe(401);
-    const body = await response.json();
+    const body: any = await response.json();
     expect(body.error).toBe("Unauthorized");
   });
 });
@@ -367,7 +367,7 @@ describe("API Logout User (DELETE /api/users/logout)", () => {
         }),
       })
     );
-    const body = await loginResponse.json();
+    const body: any = await loginResponse.json();
     token = body.data;
   });
 
@@ -382,7 +382,7 @@ describe("API Logout User (DELETE /api/users/logout)", () => {
     );
 
     expect(response.status).toBe(200);
-    const body = await response.json();
+    const body: any = await response.json();
     expect(body).toEqual({ data: "OK" });
 
     // Pastikan token benar-benar terhapus dari DB
@@ -401,7 +401,7 @@ describe("API Logout User (DELETE /api/users/logout)", () => {
     );
 
     expect(response.status).toBe(401);
-    const body = await response.json();
+    const body: any = await response.json();
     expect(body.error).toBe("Unauthorized");
   });
 
@@ -427,7 +427,7 @@ describe("API Logout User (DELETE /api/users/logout)", () => {
       })
     );
     expect(response2.status).toBe(401);
-    const body = await response2.json();
+    const body: any = await response2.json();
     expect(body.error).toBe("Unauthorized");
   });
 });

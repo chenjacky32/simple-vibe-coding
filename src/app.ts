@@ -9,10 +9,11 @@ export const app = new Elysia()
       if (error.all && Array.isArray(error.all)) {
         for (const err of error.all) {
           // Periksa tipe validator (minLength / maxLength)
+          const validator = (err as any).validator;
           if (
-            err.validator === "minLength" ||
-            err.validator === "maxLength" ||
-            err.validator === "length"
+            validator === "minLength" ||
+            validator === "maxLength" ||
+            validator === "length"
           ) {
             isLengthViolation = true;
             break;
