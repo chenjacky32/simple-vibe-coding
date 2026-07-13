@@ -18,6 +18,15 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
             message: "Email Sudah Terdaftar",
           };
         }
+        // Mencegah kebocoran error SQL
+        const errorMessage = error.message || "";
+        if (errorMessage.includes("Failed query") || errorMessage.includes("sql") || errorMessage.includes("database") || errorMessage.includes("drizzle")) {
+          set.status = 500;
+          return {
+            message: "Terjadi kesalahan pada server",
+          };
+        }
+
         set.status = 500; // Internal Server Error
         return {
           message: "Internal Server Error",
@@ -26,9 +35,9 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
     },
     {
       body: t.Object({
-        name: t.String(),
-        email: t.String({ format: "email" }),
-        password: t.String(),
+        name: t.String({ minLength: 3, maxLength: 255 }),
+        email: t.String({ format: "email", maxLength: 255 }),
+        password: t.String({ minLength: 6, maxLength: 255 }),
       }),
     }
   )
@@ -47,6 +56,16 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
             error: "Email atau password salah",
           };
         }
+
+        // Mencegah kebocoran error SQL
+        const errorMessage = error.message || "";
+        if (errorMessage.includes("Failed query") || errorMessage.includes("sql") || errorMessage.includes("database") || errorMessage.includes("drizzle")) {
+          set.status = 500;
+          return {
+            error: "Terjadi kesalahan pada server",
+          };
+        }
+
         set.status = 500;
         return {
           error: "Internal Server Error",
@@ -55,8 +74,8 @@ export const usersRoute = new Elysia({ prefix: "/api/users" })
     },
     {
       body: t.Object({
-        email: t.String({ format: "email" }),
-        password: t.String(),
+        email: t.String({ format: "email", maxLength: 255 }),
+        password: t.String({ minLength: 6, maxLength: 255 }),
       }),
     }
   )
